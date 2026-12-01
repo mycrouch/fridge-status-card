@@ -10,8 +10,8 @@ A Home Assistant Lovelace card that puts all your fridges in one place. Each fri
 
 - **Door at a glance.** The drawing's door opens and the row turns orange while the door is open, with how long it's been open. The header shows how many doors are open.
 - **Temperatures with steppers.** Freezer and fridge tiles show the current value. If the entities are `number` entities (as LG ThinQ exposes its set temperatures), − and + change them within the entity's own min, max and step. Turn the buttons off with `controls: false`.
-- **Express freeze.** A chip shows and toggles the express freeze switch.
-- **Filters due.** An amber chip appears when a filter sensor reports `replace` (or a similar state, or a percentage at or below `filter_low`). Several due filters share one chip, for example "Water + air filters due".
+- **Express freeze.** An Express chip shows and toggles the express freeze switch.
+- **Filters due.** An amber chip appears when a filter sensor reports `replace` (or a similar state, or a percentage at or below `filter_low`). Several due filters share one chip ("2 filters due"); hover or tap it for which ones. Express and filter chips stay on one line.
 - **Power.** Add a smart plug's power sensor and the row shows the fridge's draw.
 - **Tap for detail.** The drawing opens the door sensor, the temperatures open their entities, and the filter chip opens the filter that's due.
 - **GUI editor** with add and remove buttons for each fridge.

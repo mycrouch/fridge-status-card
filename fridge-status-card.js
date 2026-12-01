@@ -1,7 +1,7 @@
 // Fridge Status Card
 // Several fridges in one card: door, freezer/fridge set temperatures with
 // steppers, express freeze, power draw and filters that need replacing.
-const FSC_VERSION = "1.0.0";
+const FSC_VERSION = "1.0.1";
 console.info(`%c FRIDGE-STATUS-CARD %c v${FSC_VERSION} `, "color:#fff;background:#5fb7c9;font-weight:bold", "color:#2a7f91;background:#fff;font-weight:bold");
 
 const FSC_DUE = ["replace", "change", "needed", "need_replace", "bad", "expired", "due", "on"];
@@ -107,11 +107,13 @@ class FridgeStatusCard extends HTMLElement {
       .step button{width:24px;height:24px;border-radius:50%;background:var(--card-background-color,#fff);box-shadow:inset 0 0 0 1px var(--divider-color,#dde1e6);
         display:flex;align-items:center;justify-content:center;color:var(--secondary-text-color,#555);font-size:15px;line-height:1}
       .step button:active{background:rgba(127,127,127,.15)}
-      .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-      .chip{font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(127,127,127,.09);color:var(--secondary-text-color,#555);display:inline-flex;align-items:center;gap:5px}
+      .chips{display:flex;flex-wrap:nowrap;gap:6px;margin-top:8px;min-width:0}
+      .chip{font-size:11.5px;padding:4px 9px;border-radius:999px;white-space:nowrap;min-width:0;background:rgba(127,127,127,.09);color:var(--secondary-text-color,#555);display:inline-flex;align-items:center;gap:5px}
       .chip.on{background:rgba(61,127,217,.14);color:#2a63b0}
       .chip.warn{background:rgba(240,164,0,.15);color:#8a5a00}
       .chip svg{width:13px;height:13px;flex:none}
+      .chip span{overflow:hidden;text-overflow:ellipsis}
+      .chip.ex{flex:none}
       [hidden]{display:none!important}
       @container (max-width:340px){.f{grid-template-columns:48px 1fr;gap:10px}.art{width:48px;height:80px}.tp .v{font-size:19px}.step button{width:22px;height:22px}}
     </style>
@@ -207,14 +209,15 @@ class FridgeStatusCard extends HTMLElement {
       if (f.express) {
         const on = !!exs && exs.state === "on";
         ex.className = `chip ex${on ? " on" : ""}`;
-        ex.innerHTML = `${snow}Express freeze${on ? " on" : ""}`;
+        ex.innerHTML = `${snow}<span>Express${on ? " on" : ""}</span>`;
+        ex.title = `Express freeze ${on ? "on" : "off"}`;
       }
       const due = (f.filters || []).filter(id => this._due(id)).map(id => this._filterLabel(f, id));
       const fl = el.querySelector(".fl");
       fl.hidden = !due.length;
       if (due.length) {
-        const short = due.map(d => d.replace(/^Fresh air$/i, "air"));
-        fl.innerHTML = `${warn}${due.length === 1 ? `${due[0]} filter due` : `${short.map((d, k) => k ? d.toLowerCase() : d).join(" + ")} filters due`}`;
+        fl.innerHTML = `${warn}<span>${due.length === 1 ? `${due[0]} filter due` : `${due.length} filters due`}</span>`;
+        fl.title = due.map(d => `${d} filter`).join(", ") + " due";
       }
     });
     const sum = this._root.getElementById("sum");
